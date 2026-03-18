@@ -5,3 +5,7 @@ export const ROLES = {
     manager: "manager",
     staff: "staff",
 };
+
+export const REDIRECT_URLS = {
+    signIn: "/auth/sign-in",
+};
