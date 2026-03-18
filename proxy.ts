@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/auth.config";
-import {REDIRECT_URLS} from '@/shared/constants/auth.constants';
+import { getSessionFromRequest } from "@/shared/lib/auth/session";
+import { AUTH_URL } from '@/shared/constants/auth.constants';
 
 export async function proxy(request: NextRequest) {
-    const session = await auth.api.getSession({
-        headers: await headers()
-    })
+    const session = await getSessionFromRequest(request);
 
     // THIS IS NOT SECURE!
     // This is the recommended approach to optimistically redirect users
     // We recommend handling auth checks in each page/route
     if (!session) {
-        return NextResponse.redirect(new URL(REDIRECT_URLS.signIn, request.url));
+        return NextResponse.redirect(new URL(AUTH_URL.signIn, request.url));
     }
 
     return NextResponse.next();
