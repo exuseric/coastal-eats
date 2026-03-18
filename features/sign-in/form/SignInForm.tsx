@@ -4,8 +4,6 @@ import {handleLogin} from '@/features/sign-in/actions/handle-login';
 import {SignInSchema, signInSchema} from '@/features/sign-in/schema';
 import {FormInput} from '@/shared/components/FormField';
 import {startTransition, useActionState} from 'react';
-import Link from 'next/link';
-import {AUTH_URL} from '@/shared/constants/auth.constants';
 
 
 export function SignInForm() {
@@ -52,20 +50,12 @@ export function SignInForm() {
             </form.Field>
             <form.Field name="password">
                 {field => (
-                    <FormInput field={field} label="Password" type="password" placeholder="*****" />
+                    <FormInput field={field} label="Password" type="password" placeholder="*****"/>
                 )}
             </form.Field>
-            <button type="submit" className="btn btn-filled" disabled={isPending || !form.state.canSubmit}>
+            <button type="submit" className="btn btn-filled-tonal w-full" disabled={isPending || !form.state.canSubmit}>
                 {isPending ? 'Logging in…' : 'Login'}
             </button>
-            <div className="flex-col-center py-3 px-4">
-                <Link href={{
-                    pathname: AUTH_URL.signIn,
-                    query: {signup: 'true'}
-                }}>
-                    Sign Up
-                </Link>
-            </div>
         </form>
     );
 }

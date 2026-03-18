@@ -3,6 +3,7 @@ import { Inter, Inter_Tight } from 'next/font/google';
 import '@/shared/css/globals.css';
 import { ReactNode } from 'react';
 import { SITE_NAME } from '@/shared/constants/content.constants';
+import { Header } from '@/shared/components/Header';
 
 const bodyFontFamily = Inter({
     variable: '--font-body',
@@ -22,8 +23,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
         <html lang="en">
-            <body className={`${bodyFontFamily.variable} ${headingFontFamily.variable} antialiased`}>
-                {children}
+            <body className={`${bodyFontFamily.variable} ${headingFontFamily.variable} antialiased min-h-screen flex flex-col`}>
+                <Header />
+                <main className="flex-1">
+                    {children}
+                </main>
             </body>
         </html>
     );

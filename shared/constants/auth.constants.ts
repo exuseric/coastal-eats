@@ -10,3 +10,7 @@ export const AUTH_URL = {
     signIn: "/sign-in",
     onSuccessfulSignIn: "/",
 };
+
+export const SIGNUP_URL_PARAM = {
+    signup: "signup",
+}

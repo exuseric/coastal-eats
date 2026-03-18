@@ -1,3 +1,4 @@
+"use server"
 import { auth } from "@/auth.config";
 import { headers } from "next/headers";
 import type { NextRequest } from "next/server";
