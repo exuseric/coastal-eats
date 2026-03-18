@@ -2,8 +2,6 @@
 
 import {UserAvatar} from '@/shared/components/UserAvatar';
 import {useSession} from '@/lib/auth';
-import Link from 'next/link';
-import {AUTH_URL} from '@/shared/constants/auth.constants';
 import {signOut} from '@/shared/utils/auth/sign-out';
 
 
@@ -13,15 +11,7 @@ export function UserMenu() {
         <details className="relative">
             <summary
                 className="flex items-center gap-2 rounded-full p-1 list-none cursor-pointer hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 [&::-webkit-details-marker]:hidden">
-                {!isPending && (
-                    data ? (
-                        <UserAvatar name={data?.user.name}/>
-                    ) : (
-                        <Link href={AUTH_URL.signIn} className="btn btn-filled">
-                            Sign In
-                        </Link>
-                    )
-                )}
+                        <UserAvatar name={data?.user.name ?? ''}/>
                 <svg
                     className="h-4 w-4 text-on-surface-variant transition-transform duration-200 details-open:rotate-180"
                     fill="none" viewBox="0 0 24 24" stroke="currentColor">

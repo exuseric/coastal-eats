@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import {SITE_NAME} from '@/shared/constants/content.constants';
 import {UserMenu} from '@/shared/components/UserMenu';
+import {AUTH_URL} from '@/shared/constants/auth.constants';
+import {getSession} from '@/lib/auth';
 
 
-export function Header() {
-
+export async function Header() {
+    const session = await getSession();
+    console.log({session});
     return (
         <header className="sticky top-0 z-50 w-full bg-surface-container-highest">
             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -14,7 +17,14 @@ export function Header() {
 
                 <nav className="flex items-center gap-4">
                     {/* Links */}
-                    <UserMenu />
+
+                    {!session ? (
+                        <Link href={AUTH_URL.signIn} className="btn btn-filled">
+                            Sign In
+                        </Link>
+                    ) : (
+                        <UserMenu/>
+                    )}
                 </nav>
             </div>
         </header>

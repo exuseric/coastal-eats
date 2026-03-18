@@ -1,21 +1,20 @@
-import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, index, pgEnum } from "drizzle-orm/pg-core";
-
-export const roleEnum = pgEnum("role", ["admin", "manager", "staff"]);
+import {relations} from 'drizzle-orm';
+import {boolean, index, pgTable, text, timestamp, unique} from 'drizzle-orm/pg-core';
+import {role} from '@/data/db/schema';
 
 export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
-  image: text("image"),
-  role: roleEnum("role").notNull().default("staff"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-});
+    id: text().primaryKey().notNull(),
+    name: text().notNull(),
+    email: text().notNull(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text(),
+    createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
+    role: role().default('staff').notNull(),
+}, (table) => [
+    unique("user_email_unique").on(table.email),
+]);
+
 
 export const session = pgTable(
   "session",
