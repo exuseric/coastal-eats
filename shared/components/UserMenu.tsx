@@ -29,7 +29,7 @@ export function UserMenu() {
                 </svg>
             </summary>
 
-             Invisible backdrop to catch outside clicks
+             {/*Invisible backdrop to catch outside clicks*/}
             <label
                 onClick={(e) => (e.currentTarget.closest('details') as HTMLDetailsElement).removeAttribute('open')}
                 className="fixed inset-0 z-10 cursor-default"
