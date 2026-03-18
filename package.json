@@ -11,7 +11,7 @@
     "db:pull": "drizzle-kit pull",
     "db:push": "drizzle-kit push",
     "db:reset": "drizzle-kit reset",
-    "db:seed": "drizzle-kit seed"
+    "db:seed": "tsx data/db/seed.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
