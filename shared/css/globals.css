@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "./theme.css";
+@import "./button.css";
+
+@theme inline {
+    --font-body: var(--font-body);
+    --font-heading: var(--font-heading);
+
+    /* Primary Colors */
+    --color-primary: var(--md-sys-color-primary);
+    --color-on-primary: var(--md-sys-color-on-primary);
+    --color-primary-container: var(--md-sys-color-primary-container);
+    --color-on-primary-container: var(--md-sys-color-on-primary-container);
+    --color-primary-fixed: var(--md-sys-color-primary-fixed);
+    --color-on-primary-fixed: var(--md-sys-color-on-primary-fixed);
+    --color-primary-fixed-dim: var(--md-sys-color-primary-fixed-dim);
+    --color-on-primary-fixed-variant: var(--md-sys-color-on-primary-fixed-variant);
+    --color-inverse-primary: var(--md-sys-color-inverse-primary);
+
+    /* Secondary Colors */
+    --color-secondary: var(--md-sys-color-secondary);
+    --color-on-secondary: var(--md-sys-color-on-secondary);
+    --color-secondary-container: var(--md-sys-color-secondary-container);
+    --color-on-secondary-container: var(--md-sys-color-on-secondary-container);
+    --color-secondary-fixed: var(--md-sys-color-secondary-fixed);
+    --color-on-secondary-fixed: var(--md-sys-color-on-secondary-fixed);
+    --color-secondary-fixed-dim: var(--md-sys-color-secondary-fixed-dim);
+    --color-on-secondary-fixed-variant: var(--md-sys-color-on-secondary-fixed-variant);
+
+    /* Tertiary Colors */
+    --color-tertiary: var(--md-sys-color-tertiary);
+    --color-on-tertiary: var(--md-sys-color-on-tertiary);
+    --color-tertiary-container: var(--md-sys-color-tertiary-container);
+    --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+    --color-tertiary-fixed: var(--md-sys-color-tertiary-fixed);
+    --color-on-tertiary-fixed: var(--md-sys-color-on-tertiary-fixed);
+    --color-tertiary-fixed-dim: var(--md-sys-color-tertiary-fixed-dim);
+    --color-on-tertiary-fixed-variant: var(--md-sys-color-on-tertiary-fixed-variant);
+
+    /* Error Colors */
+    --color-error: var(--md-sys-color-error);
+    --color-on-error: var(--md-sys-color-on-error);
+    --color-error-container: var(--md-sys-color-error-container);
+    --color-on-error-container: var(--md-sys-color-on-error-container);
+
+    /* Surface Colors */
+    --color-surface: var(--md-sys-color-surface);
+    --color-surface-dim: var(--md-sys-color-surface-dim);
+    --color-surface-bright: var(--md-sys-color-surface-bright);
+    --color-surface-container-lowest: var(--md-sys-color-surface-container-lowest);
+    --color-surface-container-low: var(--md-sys-color-surface-container-low);
+    --color-surface-container: var(--md-sys-color-surface-container);
+    --color-surface-container-high: var(--md-sys-color-surface-container-high);
+    --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
+    --color-on-surface: var(--md-sys-color-on-surface);
+    --color-surface-variant: var(--md-sys-color-surface-variant);
+    --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
+    --color-inverse-surface: var(--md-sys-color-inverse-surface);
+    --color-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
+
+    /* Background Colors */
+    --color-background: var(--md-sys-color-background);
+    --color-on-background: var(--md-sys-color-on-background);
+
+    /* Utility Colors */
+    --color-outline: var(--md-sys-color-outline);
+    --color-outline-variant: var(--md-sys-color-outline-variant);
+    --color-shadow: var(--md-sys-color-shadow);
+    --color-scrim: var(--md-sys-color-scrim);
+    --color-surface-tint: var(--md-sys-color-surface-tint);
+
+    /* Elevation Level 0 - No elevation */
+    --shadow-level-0: none;
+
+    /* Elevation Level 1 - 1dp (e.g., cards at rest) */
+    --shadow-level-1: 0px 1px 2px 0px rgb(var(--color-shadow) / 0.3), 0px 1px 3px 1px rgb(var(--color-shadow) / 0.15);
+
+    /* Elevation Level 2 - 3dp (e.g., buttons, FAB at rest) */
+    --shadow-level-2: 0px 1px 2px 0px rgb(var(--color-shadow) / 0.3), 0px 2px 6px 2px rgb(var(--color-shadow) / 0.15);
+
+    /* Elevation Level 3 - 6dp (e.g., cards on hover, menus) */
+    --shadow-level-3: 0px 1px 3px 0px rgb(var(--color-shadow) / 0.3), 0px 4px 8px 3px rgb(var(--color-shadow) / 0.15);
+
+    /* Elevation Level 4 - 8dp (e.g., dialogs) */
+    --shadow-level-4: 0px 2px 3px 0px rgb(var(--color-shadow) / 0.3), 0px 6px 10px 4px rgb(var(--color-shadow) / 0.15);
+
+    /* Elevation Level 5 - 12dp (e.g., navigation drawer) */
+    --shadow-level-5: 0px 4px 4px 0px rgb(var(--color-shadow) / 0.3), 0px 8px 12px 6px rgb(var(--color-shadow) / 0.15);
+}
+
+body {
+  @apply font-body bg-background text-on-background;
+}
+
+a,
+button {
+    @apply cursor-pointer;
+}
+
+/* Flexbox Row Utilities */
+@utility flex-row-between {
+    @apply flex flex-row justify-between;
+}
+
+@utility flex-row-start {
+    @apply flex flex-row justify-start;
+}
+
+@utility flex-row-end {
+    @apply flex flex-row justify-end;
+}
+
+@utility flex-row-center {
+    @apply flex flex-row justify-center;
+}
+
+/* Flexbox Column Utilities */
+@utility flex-col-between {
+    @apply flex flex-col justify-between;
+}
+
+@utility flex-col-start {
+    @apply flex flex-col justify-start;
+}
+
+@utility flex-col-end {
+    @apply flex flex-col justify-end;
+}
+
+@utility flex-col-center {
+    @apply flex flex-col justify-center;
+}
+
+/* Flex Center Variants */
+@utility flex-center {
+    @apply flex items-center justify-center;
+}
+
+@utility flex-center-col {
+    @apply flex flex-col items-center justify-center;
+}
+
+/* Flex Alignment Utilities */
+@utility items-between {
+    @apply flex items-center justify-between;
+}
+
+@utility items-center-start {
+    @apply flex items-center justify-start;
+}
+
+@utility items-center-end {
+    @apply flex items-center justify-end;
+}
