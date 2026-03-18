@@ -6,6 +6,7 @@ export const ROLES = {
     staff: "staff",
 };
 
-export const REDIRECT_URLS = {
-    signIn: "/auth/sign-in",
+export const AUTH_URL = {
+    signIn: "/sign-in",
+    onSuccessfulSignIn: "/",
 };

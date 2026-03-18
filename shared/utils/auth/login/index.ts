@@ -5,7 +5,6 @@ export async function login(email: string, password: string) {
         body: {
             email,
             password,
-        },
-        asResponse: true
+        }
     });
 }
