@@ -1,6 +1,6 @@
-import {relations} from 'drizzle-orm';
+import {relations, InferSelectModel, InferInsertModel} from 'drizzle-orm';
 import {boolean, index, pgTable, text, timestamp, unique} from 'drizzle-orm/pg-core';
-import {role} from '@/data/db/schema';
+import {role, userLocations, userSkills} from '@/data/db/schema';
 
 export const user = pgTable("user", {
     id: text().primaryKey().notNull(),
@@ -78,6 +78,8 @@ export const verification = pgTable(
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  userSkills: many(userSkills),
+  userLocations: many(userLocations),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -93,3 +95,6 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+export type UserSelect = InferSelectModel<typeof user>
+export type UserInsert = InferInsertModel<typeof user>

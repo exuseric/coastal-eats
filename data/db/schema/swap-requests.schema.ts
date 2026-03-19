@@ -1,5 +1,6 @@
 import {foreignKey, pgTable, text, timestamp} from 'drizzle-orm/pg-core';
 import {shifts, swapStatus, user} from '@/data/db/schema';
+import {InferInsertModel, InferSelectModel} from 'drizzle-orm';
 
 
 export const swapRequests = pgTable("swap_requests", {
@@ -33,3 +34,6 @@ export const swapRequests = pgTable("swap_requests", {
         name: "swap_requests_manager_id_fkey"
     }),
 ]);
+
+export type SwapRequestSelect = InferSelectModel<typeof swapRequests>
+export type SwapRequestInsert = InferInsertModel<typeof swapRequests>

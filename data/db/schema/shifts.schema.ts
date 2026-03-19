@@ -1,6 +1,6 @@
+import {InferSelectModel, InferInsertModel} from 'drizzle-orm';
 import {boolean, foreignKey, pgTable, text, timestamp} from 'drizzle-orm/pg-core';
 import {locations, shiftStatus, skills, user} from '@/data/db/schema';
-
 
 export const shifts = pgTable("shifts", {
     id: text().primaryKey().notNull(),
@@ -30,3 +30,6 @@ export const shifts = pgTable("shifts", {
         name: "shifts_assigned_user_id_fkey"
     }).onDelete("set null"),
 ]);
+
+export type ShiftSelect = InferSelectModel<typeof shifts>
+export type ShiftInsert = InferInsertModel<typeof shifts>

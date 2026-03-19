@@ -1,5 +1,6 @@
-import {boolean, date, foreignKey, integer, pgTable, text, time} from 'drizzle-orm/pg-core';
-import {user} from '@/data/db/schema';
+import { boolean, date, foreignKey, integer, pgTable, text, time } from 'drizzle-orm/pg-core';
+import { user } from '@/data/db/schema';
+import { InferSelectModel } from 'drizzle-orm';
 
 
 export const availability = pgTable("availability", {
@@ -17,3 +18,6 @@ export const availability = pgTable("availability", {
         name: "availability_user_id_fkey"
     }).onDelete("cascade"),
 ]);
+
+export type AvailabilitySelect = InferSelectModel<typeof availability>
+export type AvailabilityInsert = InferSelectModel<typeof availability>

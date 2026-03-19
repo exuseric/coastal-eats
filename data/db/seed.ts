@@ -17,7 +17,7 @@ import { auth } from "@/auth.config";
 import { db } from "@/data/db";
 import {
   user,
-  locations as userLocations,
+  userLocations,
 } from "@/data/db/schema";
 import { eq } from "drizzle-orm";
 import {
