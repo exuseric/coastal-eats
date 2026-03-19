@@ -4,6 +4,7 @@ import '@/shared/css/globals.css';
 import { ReactNode } from 'react';
 import { SITE_NAME } from '@/shared/constants/content.constants';
 import { Header } from '@/shared/components/Header';
+import { Toaster } from "@/shared/components/ui/sonner"
 
 const bodyFontFamily = Inter({
     variable: '--font-body',
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <main className="flex-1">
                     {children}
                 </main>
+                <Toaster />
             </body>
         </html>
     );
