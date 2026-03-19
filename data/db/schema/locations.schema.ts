@@ -1,6 +1,5 @@
 import {pgTable, text, timestamp} from 'drizzle-orm/pg-core';
-import {InferInsertModel, InferSelectModel, relations} from 'drizzle-orm';
-import {userLocations} from '@/data/db/schema/staff-qualifications.schema';
+import {InferInsertModel, InferSelectModel} from 'drizzle-orm';
 
 
 export const locations = pgTable("locations", {
@@ -10,10 +9,6 @@ export const locations = pgTable("locations", {
     timezone: text().default('UTC').notNull(),
     createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
 });
-
-export const locationRelations = relations(locations, ({many}) => ({
-    userLocations: many(userLocations),
-}));
 
 export type LocationSelect = InferSelectModel<typeof locations>
 export type LocationInsert = InferInsertModel<typeof locations>

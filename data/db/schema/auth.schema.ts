@@ -1,6 +1,8 @@
 import {relations, InferSelectModel, InferInsertModel} from 'drizzle-orm';
-import {boolean, index, pgTable, text, timestamp, unique} from 'drizzle-orm/pg-core';
-import {role, userLocations, userSkills} from '@/data/db/schema';
+import {boolean, foreignKey, index, pgTable, primaryKey, text, timestamp, unique} from 'drizzle-orm/pg-core';
+import {role} from '@/data/db/schema/roles.enum';
+import {locations} from '@/data/db/schema/locations.schema';
+import {skills} from '@/data/db/schema/skills.schema';
 
 export const user = pgTable("user", {
     id: text().primaryKey().notNull(),
@@ -14,6 +16,54 @@ export const user = pgTable("user", {
 }, (table) => [
     unique("user_email_unique").on(table.email),
 ]);
+
+export const userLocations = pgTable(
+    "user_locations",
+    {
+        userId: text("user_id").notNull(),
+        locationId: text("location_id").notNull(),
+    },
+    (table) => [
+        primaryKey({
+            columns: [table.userId, table.locationId],
+            name: "user_locations_user_id_location_id_pk",
+        }),
+        foreignKey({
+            columns: [table.userId],
+            foreignColumns: [user.id],
+            name: "user_locations_user_id_user_id_fk",
+        }).onDelete("cascade"),
+        foreignKey({
+            columns: [table.locationId],
+            foreignColumns: [locations.id],
+            name: "user_locations_location_id_fkey",
+        }).onDelete("cascade"),
+    ],
+);
+
+export const userSkills = pgTable(
+    "user_skills",
+    {
+        userId: text("user_id").notNull(),
+        skillId: text("skill_id").notNull(),
+    },
+    (table) => [
+        primaryKey({
+            columns: [table.userId, table.skillId],
+            name: "user_skills_pkey",
+        }),
+        foreignKey({
+            columns: [table.userId],
+            foreignColumns: [user.id],
+            name: "user_skills_user_id_fkey",
+        }).onDelete("cascade"),
+        foreignKey({
+            columns: [table.skillId],
+            foreignColumns: [skills.id],
+            name: "user_skills_skill_id_fkey",
+        }).onDelete("cascade"),
+    ],
+);
 
 
 export const session = pgTable(
