@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest",
+    "check": "tsc --noEmit",
     "db:pull": "drizzle-kit pull",
     "db:push": "drizzle-kit push",
     "db:reset": "drizzle-kit reset",

@@ -16,7 +16,7 @@ const eslintConfig = defineConfig([
     {
         'rules': {
             'react/no-children-prop': [
-                true,
+                'warn',
                 {
                     'allowFunctions': true
                 }
