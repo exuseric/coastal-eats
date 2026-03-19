@@ -1,9 +1,9 @@
-import { DBClient, type DrizzleDB } from '@/data/clients/db-client/db.client';
-import { ShiftInsert, shifts, ShiftSelect } from '@/data/db/schema/shifts.schema';
-import { eq } from 'drizzle-orm';
-import { UserSelect } from '@/data/db/schema/auth.schema';
-import { ShiftAssert } from '@/data/services/shift-service/shift.assert';
-import { StaffErrors } from '@/data/services/staff-service/staff.errors';
+import {DBClient, type DrizzleDB} from '@/data/clients/db-client/db.client';
+import {ShiftInsert, shifts, ShiftSelect} from '@/data/db/schema/shifts.schema';
+import {eq} from 'drizzle-orm';
+import {UserSelect} from '@/data/db/schema/auth.schema';
+import {ShiftAssert} from '@/data/services/shift-service/shift.assert';
+import {StaffErrors} from '@/data/services/staff-service/staff.errors';
 
 
 type ShiftColumns = typeof shifts._.columns;
@@ -14,9 +14,10 @@ type SelectedFields = {
 class ShiftService<DB extends DrizzleDB = DrizzleDB> extends DBClient<ShiftSelect, ShiftInsert, DB> {
 
     async getShift<TField extends SelectedFields>({ id, fields }: { id: ShiftSelect['id'], fields: TField }) {
-        return await this.query<ShiftSelect>(shifts)
+        return this._db
             .select(fields)
-            .where(eq(shifts.id, id)).execute();
+            .from(shifts)
+            .where(eq(shifts.id, id));
     }
 
     async assignShift({ shiftId, staffId }: { shiftId: ShiftSelect['id'], staffId: UserSelect['id'] }) {
@@ -32,10 +33,8 @@ class ShiftService<DB extends DrizzleDB = DrizzleDB> extends DBClient<ShiftSelec
         if (!shift) throw StaffErrors.SHIFT_NOT_FOUND(shiftId);
         await new ShiftAssert(this._db).assertStaffEligibleForShift({ staffId, shift });
 
-        const res = await this.update({ data: { assignedUserId: staffId }, model: shifts })
-            .where(eq(shifts.id, shiftId)).returning()
-
-        return res;
+        return this.update({data: {assignedUserId: staffId}, model: shifts})
+            .where(eq(shifts.id, shiftId)).returning();
     }
 
     async getShiftOrThrow(shiftId: ShiftSelect['id']) {

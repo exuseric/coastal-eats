@@ -1,6 +1,5 @@
 import {DBClient, DrizzleDB} from '@/data/clients/db-client/db.client';
 import type {UserInsert, UserSelect} from '@/data/db/schema/auth.schema';
-import {LocationSelect} from '@/data/db/schema/locations.schema';
 import {locations, userLocations} from '@/data/db/schema';
 import {eq} from 'drizzle-orm';
 
@@ -12,11 +11,11 @@ class LocationService<DB extends DrizzleDB = DrizzleDB> extends DBClient<
 > {
 
     async getLocations(userId: UserSelect['id']) {
-        return this.query<LocationSelect>(userLocations)
+        return this._db
             .select({id: locations.id, name: locations.name})
+            .from(userLocations)
             .innerJoin(locations, eq(userLocations.locationId, locations.id))
-            .whereEq(userLocations.userId, userId)
-            .execute();
+            .where(eq(userLocations.userId, userId))
     }
 }
 

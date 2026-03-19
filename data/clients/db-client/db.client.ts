@@ -1,12 +1,13 @@
-import type { PgTable } from 'drizzle-orm/pg-core';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type { NeonHttpDatabase } from 'drizzle-orm/neon-http';
-import { QueryBuilder } from '@/data/builders/query.builder';
-import { db } from '@/data/db';
+import type {PgTable} from 'drizzle-orm/pg-core';
+import type {PostgresJsDatabase} from 'drizzle-orm/postgres-js';
+import type {NeonHttpDatabase} from 'drizzle-orm/neon-http';
+import {db} from '@/data/db';
+import {shifts} from '@/data/db/schema/shifts.schema';
+
 
 export type DrizzleDB =
-    | PostgresJsDatabase<any>
-    | NeonHttpDatabase<any>;
+    | PostgresJsDatabase
+    | NeonHttpDatabase;
 
 /**
  * Generic base client for any Drizzle-backed service.
@@ -31,23 +32,9 @@ export class DBClient<
     }
 
     /**
-     * Entry-point for composable queries.
-     * Returns a QueryBuilder for `model` that can be chained freely.
-     *
-     * @example
-     * this.query(users)
-     *   .select({ id: users.id, name: users.name })
-     *   .whereEq(users.role, 'staff')
-     *   .execute()
-     */
-    query<TResult = TSelect>(model: PgTable): QueryBuilder<TResult> {
-        return new QueryBuilder<TResult>(this._db, model);
-    }
-
-    /**
      * Insert a single row into `model`.
      */
-    create({ data, model }: { data: TInsert; model: PgTable }) {
+    create({data, model}: { data: TInsert; model: PgTable }) {
         return this._db.insert(model).values(data);
     }
 
@@ -59,14 +46,14 @@ export class DBClient<
      * this.update({ data: { name: 'Alice' }, model: users })
      *   .where(eq(users.id, id))
      */
-    update({ data, model }: { data: Partial<TInsert>; model: PgTable }) {
+    update({data, model}: { data: Partial<TInsert>; model: PgTable }) {
         return this._db.update(model).set(data);
     }
 
     /**
      * Delete rows from `model`. Always chain `.where()`.
      */
-    delete({ model }: { model: PgTable }) {
+    delete({model}: { model: PgTable }) {
         return this._db.delete(model);
     }
 }
