@@ -14,6 +14,7 @@ import { cn } from '@/shared/lib/utils';
 interface Location {
     id: string;
     name: string;
+    timezone: string;
 }
 
 interface LocationSelectorProps {

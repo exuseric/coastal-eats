@@ -15,6 +15,7 @@ import { cn } from '@/shared/lib/utils';
 import { Clock, User, UserPlus } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { AssignmentHelper } from '@/features/scheduling/components/AssignmentHelper';
+import { groupShiftsByDay, formatInTimeZone } from '@/features/scheduling/utils/scheduling-utils';
 
 interface Shift {
     id: string;
@@ -31,6 +32,7 @@ interface Shift {
 interface SchedulerGridProps {
     weekStart: Date;
     shifts: Shift[];
+    timeZone: string;
     onShiftClick?: (shift: Shift) => void;
     onEmptyCellClick?: (date: Date) => void;
     onRefresh?: () => void;
@@ -40,6 +42,7 @@ interface SchedulerGridProps {
 export function SchedulerGrid({
     weekStart,
     shifts,
+    timeZone,
     onShiftClick,
     onEmptyCellClick,
     onRefresh,
@@ -47,11 +50,9 @@ export function SchedulerGrid({
 }: SchedulerGridProps) {
     const days = Array.from({ length: 7 }).map((_, i) => addDays(startOfISOWeek(weekStart), i));
 
-    // Simple grouping by day for initial rendering
-    const shiftsByDay = days.map((day) => {
-        const dayStr = format(day, 'yyyy-MM-dd');
-        return shifts.filter((s) => s.startTime.startsWith(dayStr));
-    });
+    const shiftsByDay = React.useMemo(() => {
+        return groupShiftsByDay(shifts, weekStart, timeZone);
+    }, [shifts, weekStart, timeZone]);
 
     return (
         <div className={cn('rounded-md border bg-card', className)}>
@@ -105,8 +106,8 @@ export function SchedulerGrid({
                                                 <div className="flex-row-start items-center gap-1.5 font-semibold">
                                                     <Clock className="h-3 w-3 text-muted-foreground" />
                                                     <span>
-                                                        {format(new Date(shift.startTime), 'HH:mm')} -{' '}
-                                                        {format(new Date(shift.endTime), 'HH:mm')}
+                                                        {formatInTimeZone(shift.startTime, timeZone)} -{' '}
+                                                        {formatInTimeZone(shift.endTime, timeZone)}
                                                     </span>
                                                 </div>
                                             </div>

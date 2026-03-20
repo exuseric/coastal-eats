@@ -17,10 +17,16 @@ import type { ShiftFormValues } from '@/features/scheduling/schema';
 export default function ManagerSchedulePage() {
     const [currentWeekStart, setCurrentWeekStart] = React.useState(startOfISOWeek(new Date()));
     const [selectedLocationId, setSelectedLocationId] = React.useState<string | null>(null);
-    const [locations, setLocations] = React.useState<{ id: string; name: string }[]>([]);
+    const [locations, setLocations] = React.useState<{ id: string; name: string; timezone: string }[]>([]);
     const [shifts, setShifts] = React.useState<any[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
     const [isPublishing, setIsPublishing] = React.useState(false);
+
+    const selectedLocation = React.useMemo(
+        () => locations.find(l => l.id === selectedLocationId),
+        [locations, selectedLocationId]
+    );
+    const timezone = selectedLocation?.timezone || 'UTC';
 
     // Dialog state
     const [isDialogOpen, setIsDialogOpen] = React.useState(false);
@@ -185,6 +191,7 @@ export default function ManagerSchedulePage() {
                 <SchedulerGrid
                     weekStart={currentWeekStart}
                     shifts={shifts}
+                    timeZone={timezone}
                     onShiftClick={handleShiftClick}
                     onEmptyCellClick={handleCellClick}
                     onRefresh={loadShifts}
