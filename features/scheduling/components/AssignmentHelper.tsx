@@ -22,15 +22,10 @@ import {
 import { AlertCircle, CheckCircle2, Loader2, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/shared/lib/utils';
+import {ShiftSelect} from '@/data/db/schema/shifts.schema';
 
 interface AssignmentHelperProps {
-    shift: {
-        id: string;
-        startTime: string;
-        endTime: string;
-        skillId: string | null;
-        locationId: string;
-    };
+    shift: ShiftSelect;
     onSuccess?: () => void;
     children: React.ReactNode;
 }
@@ -67,8 +62,8 @@ export function AssignmentHelper({ shift, onSuccess, children }: AssignmentHelpe
             toast.success('Staff assigned successfully');
             onSuccess?.();
             setIsOpen(false);
-        } catch (error: any) {
-            toast.error(error.message || 'Failed to assign staff');
+        } catch (error) {
+            toast.error( 'Failed to assign staff');
         } finally {
             setIsAssigning(null);
         }

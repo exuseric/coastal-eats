@@ -2,7 +2,7 @@
 
 import { getSession } from '@/lib/auth';
 import { db } from '@/data/db';
-import { user } from '@/data/db/schema';
+import {ShiftSelect, user} from '@/data/db/schema';
 import { eq } from 'drizzle-orm';
 import { evaluateStaffEligibilityForShift, type ShiftEligibilityResult } from '@/data/services/scheduling-service/shift-eligibility';
 
@@ -13,13 +13,7 @@ export type StaffWithEligibility = {
     eligibility: ShiftEligibilityResult;
 };
 
-export async function getStaffEligibilityAction(shift: {
-    id: string;
-    startTime: string;
-    endTime: string;
-    skillId: string | null;
-    locationId: string;
-}) {
+export async function getStaffEligibilityAction(shift: ShiftSelect) {
     const session = await getSession();
     if (!session || (session.user.role !== 'manager' && session.user.role !== 'admin')) {
         throw new Error('Unauthorized');

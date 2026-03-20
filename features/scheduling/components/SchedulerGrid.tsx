@@ -16,6 +16,7 @@ import { Clock, User, UserPlus } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { AssignmentHelper } from '@/features/scheduling/components/AssignmentHelper';
 import { groupShiftsByDay, formatInTimeZone } from '@/features/scheduling/utils/scheduling-utils';
+import {ShiftSelect} from '@/data/db/schema/shifts.schema';
 
 interface Shift {
     id: string;
@@ -31,9 +32,9 @@ interface Shift {
 
 interface SchedulerGridProps {
     weekStart: Date;
-    shifts: Shift[];
+    shifts: ShiftSelect[];
     timeZone: string;
-    onShiftClick?: (shift: Shift) => void;
+    onShiftClick?: (shift: ShiftSelect) => void;
     onEmptyCellClick?: (date: Date) => void;
     onRefresh?: () => void;
     className?: string;
@@ -87,7 +88,7 @@ export function SchedulerGrid({
                                             key={shift.id}
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                onShiftClick?.(shift);
+                                                onShiftClick?.(shift as ShiftSelect);
                                             }}
                                             className={cn(
                                                 'group relative flex flex-col gap-1.5 p-3 rounded-lg border text-xs transition-all cursor-pointer hover:ring-2 hover:ring-primary/20',
@@ -131,7 +132,7 @@ export function SchedulerGrid({
                                                 
                                                 {!shift.assignedUserId && (
                                                     <AssignmentHelper 
-                                                        shift={shift} 
+                                                        shift={shift as ShiftSelect}
                                                         onSuccess={onRefresh}
                                                     >
                                                         <Button 
