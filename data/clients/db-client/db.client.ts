@@ -2,12 +2,10 @@ import type {PgTable} from 'drizzle-orm/pg-core';
 import type {PostgresJsDatabase} from 'drizzle-orm/postgres-js';
 import type {NeonHttpDatabase} from 'drizzle-orm/neon-http';
 import {db} from '@/data/db';
-import {shifts} from '@/data/db/schema/shifts.schema';
+import * as schema from '@/data/db/schema';
 
 
-export type DrizzleDB =
-    | PostgresJsDatabase
-    | NeonHttpDatabase;
+export type DrizzleDB = PostgresJsDatabase | NeonHttpDatabase<typeof schema>;
 
 /**
  * Generic base client for any Drizzle-backed service.

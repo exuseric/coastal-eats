@@ -1,5 +1,5 @@
 import {InferSelectModel, InferInsertModel} from 'drizzle-orm';
-import {boolean, foreignKey, pgTable, text, timestamp} from 'drizzle-orm/pg-core';
+import {boolean, foreignKey, integer, pgTable, text, timestamp} from 'drizzle-orm/pg-core';
 import {locations, shiftStatus, skills, user} from '@/data/db/schema';
 
 export const shifts = pgTable("shifts", {
@@ -10,6 +10,7 @@ export const shifts = pgTable("shifts", {
     startTime: timestamp("start_time", { mode: 'string' }).notNull(),
     endTime: timestamp("end_time", { mode: 'string' }).notNull(),
     status: shiftStatus().default('draft').notNull(),
+    headcountNeeded: integer("headcount_needed").default(1).notNull(),
     isPremium: boolean("is_premium").default(false),
     createdAt: timestamp("created_at", { mode: 'string' }).defaultNow(),
     updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow(),
