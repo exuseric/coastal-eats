@@ -2,6 +2,8 @@
 @import "./theme.css";
 @import "./button.css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
     --font-body: var(--font-body);
     --font-heading: var(--font-heading);
@@ -69,50 +71,30 @@
     --color-scrim: var(--md-sys-color-scrim);
     --color-surface-tint: var(--md-sys-color-surface-tint);
 
-    /* Elevation Level 0 - No elevation */
+    /* Elevation Shadows */
     --shadow-level-0: none;
-
-    /* Elevation Level 1 - 1dp (e.g., cards at rest) */
     --shadow-level-1: 0px 1px 2px 0px rgb(var(--color-shadow) / 0.3), 0px 1px 3px 1px rgb(var(--color-shadow) / 0.15);
-
-    /* Elevation Level 2 - 3dp (e.g., buttons, FAB at rest) */
     --shadow-level-2: 0px 1px 2px 0px rgb(var(--color-shadow) / 0.3), 0px 2px 6px 2px rgb(var(--color-shadow) / 0.15);
-
-    /* Elevation Level 3 - 6dp (e.g., cards on hover, menus) */
     --shadow-level-3: 0px 1px 3px 0px rgb(var(--color-shadow) / 0.3), 0px 4px 8px 3px rgb(var(--color-shadow) / 0.15);
-
-    /* Elevation Level 4 - 8dp (e.g., dialogs) */
     --shadow-level-4: 0px 2px 3px 0px rgb(var(--color-shadow) / 0.3), 0px 6px 10px 4px rgb(var(--color-shadow) / 0.15);
-
-    /* Elevation Level 5 - 12dp (e.g., navigation drawer) */
     --shadow-level-5: 0px 4px 4px 0px rgb(var(--color-shadow) / 0.3), 0px 8px 12px 6px rgb(var(--color-shadow) / 0.15);
 
-    /* shadcn/ui compatibility mappings */
-    --background: var(--md-sys-color-background);
-    --foreground: var(--md-sys-color-on-background);
-    --card: var(--md-sys-color-surface-container-low);
-    --card-foreground: var(--md-sys-color-on-surface);
-    --popover: var(--md-sys-color-surface-container);
-    --popover-foreground: var(--md-sys-color-on-surface);
-    --primary: var(--md-sys-color-primary);
-    --primary-foreground: var(--md-sys-color-on-primary);
-    --secondary: var(--md-sys-color-secondary-container);
-    --secondary-foreground: var(--md-sys-color-on-secondary-container);
-    --muted: var(--md-sys-color-surface-variant);
-    --muted-foreground: var(--md-sys-color-on-surface-variant);
-    --accent: var(--md-sys-color-primary-container);
-    --accent-foreground: var(--md-sys-color-on-primary-container);
-    --destructive: var(--md-sys-color-error);
-    --destructive-foreground: var(--md-sys-color-on-error);
-    --border: var(--md-sys-color-outline-variant);
-    --input: var(--md-sys-color-outline-variant);
-    --ring: var(--md-sys-color-primary);
-    --chart-1: var(--md-sys-color-primary);
-    --chart-2: var(--md-sys-color-secondary);
-    --chart-3: var(--md-sys-color-tertiary);
-    --chart-4: var(--md-sys-color-primary-fixed);
-    --chart-5: var(--md-sys-color-secondary-fixed);
-    --radius: 0.5rem;
+    /* Sidebar Theme (MD3 Navigation Drawer Inspired) */
+    --color-sidebar: var(--color-surface-container-low);
+    --color-sidebar-foreground: var(--color-on-surface-variant);
+    --color-sidebar-primary: var(--color-primary);
+    --color-sidebar-primary-foreground: var(--color-on-primary);
+    --color-sidebar-accent: var(--color-secondary-container);
+    --color-sidebar-accent-foreground: var(--color-on-secondary-container);
+    --color-sidebar-border: var(--color-outline-variant);
+    --color-sidebar-ring: var(--color-primary);
+
+    /* Radii */
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 28px;
 }
 
 body {
@@ -125,57 +107,22 @@ button {
 }
 
 /* Flexbox Row Utilities */
-@utility flex-row-between {
-    @apply flex flex-row justify-between;
-}
-
-@utility flex-row-start {
-    @apply flex flex-row justify-start;
-}
-
-@utility flex-row-end {
-    @apply flex flex-row justify-end;
-}
-
-@utility flex-row-center {
-    @apply flex flex-row justify-center;
-}
+@utility flex-row-between { @apply flex flex-row justify-between; }
+@utility flex-row-start { @apply flex flex-row justify-start; }
+@utility flex-row-end { @apply flex flex-row justify-end; }
+@utility flex-row-center { @apply flex flex-row justify-center; }
 
 /* Flexbox Column Utilities */
-@utility flex-col-between {
-    @apply flex flex-col justify-between;
-}
-
-@utility flex-col-start {
-    @apply flex flex-col justify-start;
-}
-
-@utility flex-col-end {
-    @apply flex flex-col justify-end;
-}
-
-@utility flex-col-center {
-    @apply flex flex-col justify-center;
-}
+@utility flex-col-between { @apply flex flex-col justify-between; }
+@utility flex-col-start { @apply flex flex-col justify-start; }
+@utility flex-col-end { @apply flex flex-col justify-end; }
+@utility flex-col-center { @apply flex flex-col justify-center; }
 
 /* Flex Center Variants */
-@utility flex-center {
-    @apply flex items-center justify-center;
-}
-
-@utility flex-center-col {
-    @apply flex flex-col items-center justify-center;
-}
+@utility flex-center { @apply flex items-center justify-center; }
+@utility flex-center-col { @apply flex flex-col items-center justify-center; }
 
 /* Flex Alignment Utilities */
-@utility items-between {
-    @apply flex items-center justify-between;
-}
-
-@utility items-center-start {
-    @apply flex items-center justify-start;
-}
-
-@utility items-center-end {
-    @apply flex items-center justify-end;
-}
+@utility items-between { @apply flex items-center justify-between; }
+@utility items-center-start { @apply flex items-center justify-start; }
+@utility items-center-end { @apply flex items-center justify-end; }

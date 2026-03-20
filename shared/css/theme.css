@@ -103,3 +103,52 @@
         --md-sys-color-surface-container-highest: rgb(64 49 45);
     }
 }
+
+:root {
+    /* shadcn/ui compatibility mappings */
+    --background: var(--md-sys-color-background);
+    --foreground: var(--md-sys-color-on-background);
+    --card: var(--md-sys-color-surface-container-low);
+    --card-foreground: var(--md-sys-color-on-surface);
+    --popover: var(--md-sys-color-surface-container);
+    --popover-foreground: var(--md-sys-color-on-surface);
+    --primary: var(--md-sys-color-primary);
+    --primary-foreground: var(--md-sys-color-on-primary);
+    --secondary: var(--md-sys-color-secondary-container);
+    --secondary-foreground: var(--md-sys-color-on-secondary-container);
+    --muted: var(--md-sys-color-surface-variant);
+    --muted-foreground: var(--md-sys-color-on-surface-variant);
+    --accent: var(--md-sys-color-primary-container);
+    --accent-foreground: var(--md-sys-color-on-primary-container);
+    --destructive: var(--md-sys-color-error);
+    --destructive-foreground: var(--md-sys-color-on-error);
+    --border: var(--md-sys-color-outline-variant);
+    --input: var(--md-sys-color-outline-variant);
+    --ring: var(--md-sys-color-primary);
+    --chart-1: var(--md-sys-color-primary);
+    --chart-2: var(--md-sys-color-secondary);
+    --chart-3: var(--md-sys-color-tertiary);
+    --chart-4: var(--md-sys-color-primary-fixed);
+    --chart-5: var(--md-sys-color-secondary-fixed);
+    --radius: 0.5rem;
+
+    --sidebar: var(--md-sys-color-surface-container-low);
+    --sidebar-foreground: var(--md-sys-color-on-surface-variant);
+    --sidebar-primary: var(--md-sys-color-primary);
+    --sidebar-primary-foreground: var(--md-sys-color-on-primary);
+    --sidebar-accent: var(--md-sys-color-secondary-container);
+    --sidebar-accent-foreground: var(--md-sys-color-on-secondary-container);
+    --sidebar-border: var(--md-sys-color-outline-variant);
+    --sidebar-ring: var(--md-sys-color-primary);
+}
+
+/*.dark {*/
+/*    --sidebar: hsl(240 5.9% 10%);*/
+/*    --sidebar-foreground: hsl(240 4.8% 95.9%);*/
+/*    --sidebar-primary: hsl(224.3 76.3% 48%);*/
+/*    --sidebar-primary-foreground: hsl(0 0% 100%);*/
+/*    --sidebar-accent: hsl(240 3.7% 15.9%);*/
+/*    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);*/
+/*    --sidebar-border: hsl(240 3.7% 15.9%);*/
+/*    --sidebar-ring: hsl(217.2 91.2% 59.8%);*/
+/*}*/
