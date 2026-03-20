@@ -10,6 +10,48 @@ Key domain model implemented in this codebase:
 - Scheduling constraints: no double-booking (including across locations), minimum 10-hour rest, skill/location gates, and availability checks
 - Role-scoped dashboards (managers see managed locations; staff see only their assignments/actions)
 
+---
+
+## Login + Known Limitations
+
+### Log in (seeded credentials)
+Seeded accounts are provided by `shared/constants/test-credentials.ts` (admin + managers + a few staff) and by `data/db/seed.ts` (additional staff scenarios).
+
+1. Open the sign-in page: `/sign-in`
+2. Use the credentials below
+
+**Admin**
+- `admin@coastaleats.com` / `admin123`
+
+**Managers**
+- `mgr.sf@coastaleats.com` / `manager123`
+- `mgr.ny@coastaleats.com` / `manager123`
+
+**Staff scenario accounts (for PRD evaluation)**
+- `staff.alex@coastaleats.com` / `staff123` (timezone tangle)
+- `staff.jordan@coastaleats.com` / `staff123` (simultaneous assignment target)
+- `staff.sam@coastaleats.com` / `staff123` (fairness complaint)
+- `staff.sofia@coastaleats.com` / `staff123` (overtime trap)
+
+After login, the app routes to `/dashboard` and renders the appropriate dashboard by role (`app/dashboard/page.tsx`).
+
+### Known limitations (current code behavior)
+- Real-time sync: “Live” visuals exist, but there is no WebSocket/SSE real-time synchronization implemented (see `conductor/audit-summary.md`).
+- Simultaneous manager assignment: assignment availability is checked when you open the assignment UI, but the assignment itself is an update without explicit optimistic locking / conflict detection beyond the pre-check (`features/scheduling/actions/get-staff-eligibility-action.ts`, `data/services/shift-service/shift.service.ts`).
+- Audit trail / export UI: `audit_logs` are seeded in `data/db/seed.ts`, but there is no implemented audit log viewer/export page in the app for `/admin/audit` (sidebar includes it, but no matching `app/**/audit/**` route exists).
+- Swap cancellation on shift edits: editing/unpublishing a shift does not cancel pending swap requests; swap approval/cancellation is handled separately (`data/services/manager-service/manager.service.ts`, `features/scheduling/actions/swap-actions.ts`).
+- Overtime & consecutive-days “override with reason”: daily-hours and consecutive-day violations are evaluated and surfaced in eligibility results, but the assignment block is enforced only for hard-block conditions (notably `DAILY_HOURS_OVER_12`); there is no dedicated “override with documented reason” workflow (`data/services/scheduling-service/shift-eligibility.ts`, `features/scheduling/components/AssignmentHelper.tsx`).
+- Desired hours vs availability: there is no persisted “desired hours” field wired into scheduling/fairness logic; current fairness analytics is computed from assigned/published shift hours (`data/services/manager-service/manager.service.ts`). (Seed defines `desiredHoursPerWeek`, but the seed process does not persist it into the DB.)
+- Timezone boundary day/streak calculation: daily/consecutive compliance checks derive “day boundaries” from stored timestamps using JS `Date` day boundaries; the app does not explicitly model a location spanning two timezones as separate day segments (`data/services/scheduling-service/shift-eligibility.ts`, `data/services/scheduling-service/timezone.ts`).
+
+### Assumptions for PRD “Intentional Ambiguities”
+- De-certification & historical data: no de-certification workflow is implemented in the app UI/services; assumption: historical shifts remain unchanged, and certification changes affect only future eligibility.
+- Desired hours vs availability: assumption: desired hours do not affect eligibility decisions in this codebase; availability + certification + rest + hard-block compliance rules drive assignment eligibility.
+- Consecutive days (1-hour vs 11-hour): assumption: consecutive-day counting treats any shift occurring on the day as “a day worked” (not duration-weighted).
+- Shift edited after swap approval but before it occurs: assumption: the system does not automatically cancel/revalidate approved swaps when a shift is edited; the approved assignment remains unless the swap workflow is explicitly acted upon.
+- Location spanning a timezone boundary: assumption: each location is treated as a single timezone for day/time display, and compliance “day” logic uses stored timestamps (no splitting across timezones).
+
+
 
 ## Getting Started
 
@@ -89,45 +131,3 @@ This checklist reflects what is currently implemented in the codebase; see `PRD.
 ### 9. Audit Trail
 - [ ] Audit logging for schedule changes (`audit_logs` table + write middleware/services) is not fully implemented
 - [ ] `/admin/audit` audit viewer/export UI is not implemented
-
-
----
-
-## Login + Known Limitations
-
-### Log in (seeded credentials)
-Seeded accounts are provided by `shared/constants/test-credentials.ts` (admin + managers + a few staff) and by `data/db/seed.ts` (additional staff scenarios).
-
-1. Open the sign-in page: `/sign-in`
-2. Use the credentials below
-
-**Admin**
-- `admin@coastaleats.com` / `admin123`
-
-**Managers**
-- `mgr.sf@coastaleats.com` / `manager123`
-- `mgr.ny@coastaleats.com` / `manager123`
-
-**Staff scenario accounts (for PRD evaluation)**
-- `staff.alex@coastaleats.com` / `staff123` (timezone tangle)
-- `staff.jordan@coastaleats.com` / `staff123` (simultaneous assignment target)
-- `staff.sam@coastaleats.com` / `staff123` (fairness complaint)
-- `staff.sofia@coastaleats.com` / `staff123` (overtime trap)
-
-After login, the app routes to `/dashboard` and renders the appropriate dashboard by role (`app/dashboard/page.tsx`).
-
-### Known limitations (current code behavior)
-- Real-time sync: “Live” visuals exist, but there is no WebSocket/SSE real-time synchronization implemented (see `conductor/audit-summary.md`).
-- Simultaneous manager assignment: assignment availability is checked when you open the assignment UI, but the assignment itself is an update without explicit optimistic locking / conflict detection beyond the pre-check (`features/scheduling/actions/get-staff-eligibility-action.ts`, `data/services/shift-service/shift.service.ts`).
-- Audit trail / export UI: `audit_logs` are seeded in `data/db/seed.ts`, but there is no implemented audit log viewer/export page in the app for `/admin/audit` (sidebar includes it, but no matching `app/**/audit/**` route exists).
-- Swap cancellation on shift edits: editing/unpublishing a shift does not cancel pending swap requests; swap approval/cancellation is handled separately (`data/services/manager-service/manager.service.ts`, `features/scheduling/actions/swap-actions.ts`).
-- Overtime & consecutive-days “override with reason”: daily-hours and consecutive-day violations are evaluated and surfaced in eligibility results, but the assignment block is enforced only for hard-block conditions (notably `DAILY_HOURS_OVER_12`); there is no dedicated “override with documented reason” workflow (`data/services/scheduling-service/shift-eligibility.ts`, `features/scheduling/components/AssignmentHelper.tsx`).
-- Desired hours vs availability: there is no persisted “desired hours” field wired into scheduling/fairness logic; current fairness analytics is computed from assigned/published shift hours (`data/services/manager-service/manager.service.ts`). (Seed defines `desiredHoursPerWeek`, but the seed process does not persist it into the DB.)
-- Timezone boundary day/streak calculation: daily/consecutive compliance checks derive “day boundaries” from stored timestamps using JS `Date` day boundaries; the app does not explicitly model a location spanning two timezones as separate day segments (`data/services/scheduling-service/shift-eligibility.ts`, `data/services/scheduling-service/timezone.ts`).
-
-### Assumptions for PRD “Intentional Ambiguities”
-- De-certification & historical data: no de-certification workflow is implemented in the app UI/services; assumption: historical shifts remain unchanged, and certification changes affect only future eligibility.
-- Desired hours vs availability: assumption: desired hours do not affect eligibility decisions in this codebase; availability + certification + rest + hard-block compliance rules drive assignment eligibility.
-- Consecutive days (1-hour vs 11-hour): assumption: consecutive-day counting treats any shift occurring on the day as “a day worked” (not duration-weighted).
-- Shift edited after swap approval but before it occurs: assumption: the system does not automatically cancel/revalidate approved swaps when a shift is edited; the approved assignment remains unless the swap workflow is explicitly acted upon.
-- Location spanning a timezone boundary: assumption: each location is treated as a single timezone for day/time display, and compliance “day” logic uses stored timestamps (no splitting across timezones).
