@@ -1,32 +1,41 @@
-import Link from 'next/link';
-import {SITE_NAME} from '@/shared/constants/content.constants';
-import {UserMenu} from '@/shared/components/UserMenu';
-import {AUTH_URL} from '@/shared/constants/auth.constants';
-import {getSession} from '@/lib/auth';
-
+import { getSession } from "@/lib/auth"
+import { Separator } from "@/shared/components/ui/separator"
+import { SidebarTrigger } from "@/shared/components/ui/sidebar"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/shared/components/ui/breadcrumb"
 
 export async function Header() {
-    const session = await getSession();
-    console.log({session});
-    return (
-        <header className="sticky top-0 z-50 w-full bg-surface-container-highest">
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                <Link href="/" className="flex items-center gap-2">
-                    <span className="text-xl font-bold tracking-tight text-primary">{SITE_NAME}</span>
-                </Link>
+  const session = await getSession()
 
-                <nav className="flex items-center gap-4">
-                    {/* Links */}
+  if (!session) {
+    return null
+  }
 
-                    {!session ? (
-                        <Link href={AUTH_URL.signIn} className="btn btn-filled">
-                            Sign In
-                        </Link>
-                    ) : (
-                        <UserMenu/>
-                    )}
-                </nav>
-            </div>
-        </header>
-    );
+  return (
+    <header className="flex h-16 shrink-0 items-center gap-2">
+      <div className="flex items-center gap-2 px-4">
+        <SidebarTrigger className="-ml-1" />
+        <Separator orientation="vertical" className="mr-2 h-4" />
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem className="hidden md:block">
+              <BreadcrumbLink href="/dashboard">
+                Coastal Eats
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden md:block" />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Dashboard</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+    </header>
+  )
 }
