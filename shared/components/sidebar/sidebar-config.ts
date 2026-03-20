@@ -18,7 +18,7 @@ import {
 
 export const NAV_ITEMS = {
   admin: [
-    { title: "Dashboard", url: "/", icon: LayoutDashboard },
+    { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
     { 
       title: "Organization", 
       url: "/admin/org", 
@@ -43,14 +43,14 @@ export const NAV_ITEMS = {
     { title: "Settings", url: "/admin/settings", icon: Settings },
   ],
   manager: [
-    { title: "Overview", url: "/", icon: LayoutDashboard },
+    { title: "Overview", url: "/dashboard", icon: LayoutDashboard },
     { title: "Shift Builder", url: "/manager/schedule", icon: Calendar },
     { title: "Staff List", url: "/manager/staff", icon: Users },
     { title: "Swap Requests", url: "/manager/swaps", icon: ArrowLeftRight },
     { title: "Labor Analytics", url: "/manager/reports", icon: BarChart3 },
   ],
   staff: [
-    { title: "Dashboard", url: "/", icon: LayoutDashboard },
+    { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
     { title: "My Schedule", url: "/staff/schedule", icon: Calendar },
     { title: "Shift Marketplace", url: "/staff/marketplace", icon: Briefcase },
     { title: "My Availability", url: "/staff/availability", icon: Clock },

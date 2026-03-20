@@ -94,6 +94,64 @@ class StaffService<DB extends DrizzleDB = DrizzleDB> extends DBClient<
         return await shiftService(this._db).assignShift({ staffId, shiftId });
     }
 
+    async getPendingActions(staffId: UserSelect['id']) {
+        // Find swap requests where this user is the target and status is pending
+        const incomingSwaps = await this._db
+            .select({
+                id: swapRequests.id,
+                requestorName: user.name,
+                startTime: shifts.startTime,
+                locationName: locations.name
+            })
+            .from(swapRequests)
+            .innerJoin(user, eq(swapRequests.requestorId, user.id))
+            .innerJoin(shifts, eq(swapRequests.shiftId, shifts.id))
+            .innerJoin(locations, eq(shifts.locationId, locations.id))
+            .where(
+                and(
+                    eq(swapRequests.targetUserId, staffId),
+                    eq(swapRequests.status, 'pending'),
+                    sql`${swapRequests.expiresAt} > ${new Date().toISOString()}`
+                )
+            );
+
+        return incomingSwaps.map(swap => ({
+            id: swap.id,
+            type: 'swap_request' as const,
+            message: `${swap.requestorName} wants to swap a shift at ${swap.locationName}`,
+            detail: `Shift starts ${new Date(swap.startTime).toLocaleDateString()}`,
+            link: '/staff/schedule' // Or a specific swap page if it exists
+        }));
+    }
+
+    async getAssignedShifts(staffId: UserSelect['id']) {
+        const now = new Date().toISOString();
+        return this._db
+            .select({
+                id: shifts.id,
+                locationId: shifts.locationId,
+                skillId: shifts.skillId,
+                assignedUserId: shifts.assignedUserId,
+                startTime: shifts.startTime,
+                endTime: shifts.endTime,
+                status: shifts.status,
+                isPremium: shifts.isPremium,
+                locationName: locations.name,
+                skillName: skills.name
+            })
+            .from(shifts)
+            .leftJoin(locations, eq(shifts.locationId, locations.id))
+            .leftJoin(skills, eq(shifts.skillId, skills.id))
+            .where(
+                and(
+                    eq(shifts.assignedUserId, staffId),
+                    eq(shifts.status, 'published'),
+                    sql`${shifts.endTime} >= ${now}`
+                )
+            )
+            .orderBy(shifts.startTime);
+    }
+
     async getAvailableShifts(staffId: UserSelect['id']) {
         const [staffSkills, staffLocations] = await Promise.all([
             this.getSkills(staffId),

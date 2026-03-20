@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
 
     // 2. If user is NOT authenticated and trying to access protected routes
     const isProtectedRoute = 
-      pathname.startsWith("/") ||
+      pathname.startsWith("/dashboard") ||
       pathname.startsWith("/admin") || 
       pathname.startsWith("/manager") || 
       pathname.startsWith("/staff") ||

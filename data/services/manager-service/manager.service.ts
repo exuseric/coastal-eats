@@ -1,7 +1,8 @@
 import {randomUUID} from 'node:crypto';
-import {and, eq, gte, lt} from 'drizzle-orm';
+import {and, eq, gte, lt, inArray, lte, sql, isNull} from 'drizzle-orm';
 import {DBClient, DrizzleDB} from '@/data/clients/db-client/db.client';
 import {locations, shifts, user, UserInsert, userLocations, UserSelect} from '@/data/db/schema';
+import {skills} from '@/data/db/schema/skills.schema';
 import {shiftService} from '@/data/services/shift-service/shift.service';
 
 
@@ -57,6 +58,74 @@ class ManagerService<DB extends DrizzleDB = DrizzleDB> extends DBClient<
             .from(userLocations)
             .innerJoin(locations, eq(userLocations.locationId, locations.id))
             .where(eq(userLocations.userId, managerId))
+    }
+
+    async getActiveShifts(managerId: UserSelect['id']) {
+        const managedLocations = await this.getManageableLocations(managerId);
+        const locationIds = managedLocations.map(l => l.id);
+
+        if (locationIds.length === 0) return [];
+
+        const now = new Date().toISOString();
+
+        return this._db
+            .select({
+                id: shifts.id,
+                startTime: shifts.startTime,
+                endTime: shifts.endTime,
+                assignedUserId: shifts.assignedUserId,
+                assignedUserName: user.name,
+                locationName: locations.name,
+                skillName: skills.name
+            })
+            .from(shifts)
+            .leftJoin(user, eq(shifts.assignedUserId, user.id))
+            .leftJoin(locations, eq(shifts.locationId, locations.id))
+            .leftJoin(skills, eq(shifts.skillId, skills.id))
+            .where(
+                and(
+                    inArray(shifts.locationId, locationIds),
+                    lte(shifts.startTime, now),
+                    gte(shifts.endTime, now),
+                    eq(shifts.status, 'published')
+                )
+            );
+    }
+
+    async getDashboardAlerts(managerId: UserSelect['id']) {
+        const managedLocations = await this.getManageableLocations(managerId);
+        const locationIds = managedLocations.map(l => l.id);
+
+        if (locationIds.length === 0) return [];
+
+        const now = new Date();
+        const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+        // 1. Find unassigned shifts in the next 24 hours
+        const unassignedShifts = await this._db
+            .select({ count: sql<number>`count(*)` })
+            .from(shifts)
+            .where(
+                and(
+                    inArray(shifts.locationId, locationIds),
+                    isNull(shifts.assignedUserId),
+                    eq(shifts.status, 'published'),
+                    gte(shifts.startTime, now.toISOString()),
+                    lte(shifts.startTime, tomorrow.toISOString())
+                )
+            );
+
+        const alerts = [];
+        if (unassignedShifts[0]?.count > 0) {
+            alerts.push({
+                id: 'unassigned-shifts',
+                severity: 'high' as const,
+                message: `${unassignedShifts[0].count} unassigned shifts in the next 24h`,
+                link: '/manager/schedule'
+            });
+        }
+
+        return alerts;
     }
 
     async createShift(input: CreateShiftInput) {

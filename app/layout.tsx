@@ -40,7 +40,7 @@ export default async function RootLayout({
             {isAuthenticated ? <AppSidebar variant="inset"/> : null}
             <SidebarInset>
                 {isAuthenticated ? <Header /> : null}
-                <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+                <div className="flex flex-1 flex-col gap-4 p-4 pt-8">
                     <div className="mx-auto w-full max-w-7xl">
                         {children}
                     </div>
