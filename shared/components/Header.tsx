@@ -10,6 +10,7 @@ import {
     BreadcrumbSeparator
 } from '@/shared/components/ui/breadcrumb';
 import {NotificationCenter} from '@/shared/components/NotificationCenter';
+import {getNotificationsAction} from '@/shared/actions/notification-actions';
 
 
 export async function Header() {
@@ -18,6 +19,8 @@ export async function Header() {
   if (!session) {
     return null
   }
+
+  const notifications = await getNotificationsAction();
 
   return (
     <header className="sticky top-0 z-50 flex h-16 shrink-0 items-center bg-background justify-between gap-2 border-b px-4">
@@ -40,7 +43,7 @@ export async function Header() {
       </div>
 
       <div className="flex items-center gap-4">
-        <NotificationCenter />
+        <NotificationCenter notifications={notifications} />
         <Separator orientation="vertical" className="h-4" />
       </div>
     </header>

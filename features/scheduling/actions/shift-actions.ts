@@ -57,6 +57,11 @@ export async function deleteShiftAction(shiftId: string) {
     return result;
 }
 
+import { createNotification } from '@/shared/actions/notification-actions';
+import { db } from '@/data/db';
+import { shifts } from '@/data/db/schema';
+import { and, eq, gte, lt } from 'drizzle-orm';
+
 export async function publishWeekAction(locationId: string, weekStartIso: string) {
     const session = await getSession();
     if (!session || (session.user.role !== 'manager' && session.user.role !== 'admin')) {
@@ -68,6 +73,34 @@ export async function publishWeekAction(locationId: string, weekStartIso: string
         locationId,
         weekStartIso,
     });
+
+    // Notify all assigned staff in this week
+    const weekStart = new Date(weekStartIso);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+
+    const assignedStaff = await db
+        .select({ userId: shifts.assignedUserId })
+        .from(shifts)
+        .where(
+            and(
+                eq(shifts.locationId, locationId),
+                eq(shifts.status, 'published'),
+                gte(shifts.startTime, weekStart.toISOString()),
+                lt(shifts.startTime, weekEnd.toISOString())
+            )
+        );
+
+    const uniqueStaffIds = Array.from(new Set(assignedStaff.map(s => s.userId).filter(Boolean))) as string[];
+
+    for (const staffId of uniqueStaffIds) {
+        await createNotification({
+            userId: staffId,
+            title: 'Schedule Published',
+            message: `The schedule for week starting ${weekStart.toLocaleDateString()} has been published.`,
+            link: '/staff/schedule',
+        });
+    }
 
     revalidatePath('/manager/schedule');
     return result;

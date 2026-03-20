@@ -52,6 +52,8 @@ export async function getPendingSwapsAction() {
 
 import { sql } from 'drizzle-orm';
 
+import { createNotification } from '@/shared/actions/notification-actions';
+
 export async function approveSwapAction(swapId: string) {
     const session = await getSession();
     if (!session || (session.user.role !== 'manager' && session.user.role !== 'admin')) {
@@ -78,16 +80,33 @@ export async function approveSwapAction(swapId: string) {
             .where(eq(swapRequests.id, swapId));
 
         // 2. Update shift assignment
-        // For a drop (targetUserId is null), we unassign the shift
-        // For a swap (targetUserId is present), we reassign the shift
         await tx
             .update(shifts)
             .set({ 
                 assignedUserId: swap.targetUserId,
                 updatedAt: new Date().toISOString()
             })
-            .where(eq(shifts.id, swap.shiftId));
+            .where(eq(shifts.id, swap.shiftId!));
     });
+
+    // 3. Notify participants
+    if (swap.requestorId) {
+        await createNotification({
+            userId: swap.requestorId,
+            title: 'Swap Approved',
+            message: `Your swap/drop request for shift ${swap.shiftId} has been approved.`,
+            link: '/staff/schedule',
+        });
+    }
+
+    if (swap.targetUserId) {
+        await createNotification({
+            userId: swap.targetUserId,
+            title: 'New Shift via Swap',
+            message: `You have been assigned a new shift via a swap request.`,
+            link: '/staff/schedule',
+        });
+    }
 
     revalidatePath('/manager/swaps');
     revalidatePath('/manager/schedule');

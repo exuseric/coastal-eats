@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell } from "lucide-react";
+import { Bell, CheckCircle2 } from "lucide-react";
 import {
     Popover,
     PopoverContent,
@@ -8,15 +8,43 @@ import {
 } from "@/shared/components/ui/popover";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
+import { formatDistanceToNow, parseISO } from "date-fns";
+import { markAsReadAction, markAllAsReadAction } from "@/shared/actions/notification-actions";
+import { toast } from "sonner";
+import Link from "next/link";
 
-// Mock notifications for now
-const MOCK_NOTIFICATIONS = [
-    { id: 1, title: "New Shift Assigned", description: "You have a new shift at Downtown Grill on Friday.", time: "2h ago", unread: true },
-    { id: 2, title: "Swap Request Approved", description: "Your swap with John Doe has been approved by the manager.", time: "5h ago", unread: false },
-];
+interface Notification {
+    id: string;
+    title: string;
+    message: string;
+    link?: string | null;
+    read: boolean;
+    createdAt: string;
+}
 
-export function NotificationCenter() {
-    const unreadCount = MOCK_NOTIFICATIONS.filter(n => n.unread).length;
+interface NotificationCenterProps {
+    notifications: Notification[];
+}
+
+export function NotificationCenter({ notifications }: NotificationCenterProps) {
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    const handleMarkAsRead = async (id: string) => {
+        try {
+            await markAsReadAction(id);
+        } catch (error) {
+            toast.error("Failed to mark notification as read");
+        }
+    };
+
+    const handleMarkAllAsRead = async () => {
+        try {
+            await markAllAsReadAction();
+            toast.success("All notifications marked as read");
+        } catch (error) {
+            toast.error("Failed to mark all as read");
+        }
+    };
 
     return (
         <Popover>
@@ -34,20 +62,40 @@ export function NotificationCenter() {
                 <div className="flex items-center justify-between border-b px-4 py-3">
                     <h4 className="text-sm font-semibold">Notifications</h4>
                     {unreadCount > 0 && (
-                        <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs text-primary">
+                        <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-auto px-2 py-1 text-xs text-primary"
+                            onClick={handleMarkAllAsRead}
+                        >
                             Mark all as read
                         </Button>
                     )}
                 </div>
                 <div className="max-h-[300px] overflow-y-auto">
-                    {MOCK_NOTIFICATIONS.length > 0 ? (
-                        MOCK_NOTIFICATIONS.map((n) => (
-                            <div key={n.id} className={`flex flex-col gap-1 border-b px-4 py-3 last:border-0 hover:bg-muted transition-colors ${n.unread ? 'bg-muted/50' : ''}`}>
+                    {notifications.length > 0 ? (
+                        notifications.map((n) => (
+                            <div 
+                                key={n.id} 
+                                className={`flex flex-col gap-1 border-b px-4 py-3 last:border-0 hover:bg-muted transition-colors cursor-pointer ${!n.read ? 'bg-muted/50' : ''}`}
+                                onClick={() => !n.read && handleMarkAsRead(n.id)}
+                            >
                                 <div className="flex items-center justify-between">
                                     <span className="text-sm font-medium">{n.title}</span>
-                                    <span className="text-[10px] text-muted-foreground">{n.time}</span>
+                                    <span className="text-[10px] text-muted-foreground">
+                                        {formatDistanceToNow(parseISO(n.createdAt), { addSuffix: true })}
+                                    </span>
                                 </div>
-                                <p className="text-xs text-muted-foreground line-clamp-2">{n.description}</p>
+                                <p className="text-xs text-muted-foreground line-clamp-2">{n.message}</p>
+                                {n.link && (
+                                    <Link 
+                                        href={n.link} 
+                                        className="text-[10px] text-primary font-bold mt-1 uppercase"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        View Details
+                                    </Link>
+                                )}
                             </div>
                         ))
                     ) : (
@@ -56,11 +104,6 @@ export function NotificationCenter() {
                             <p className="text-sm text-muted-foreground">No notifications yet</p>
                         </div>
                     )}
-                </div>
-                <div className="border-t px-4 py-2">
-                    <Button variant="ghost" size="sm" className="w-full text-xs text-muted-foreground">
-                        View all notifications
-                    </Button>
                 </div>
             </PopoverContent>
         </Popover>
