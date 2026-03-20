@@ -111,6 +111,10 @@ export default function ManagerSchedulePage() {
 
     const handlePublishWeek = async () => {
         if (!selectedLocationId) return;
+
+        const unpublishedCount = shifts.filter(s => s.status === 'draft').length;
+        if (!confirm(`Are you sure you want to publish ${unpublishedCount} draft shifts for this week?`)) return;
+
         setIsPublishing(true);
         try {
             await publishWeekAction(selectedLocationId, currentWeekStart.toISOString());

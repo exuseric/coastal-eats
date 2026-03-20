@@ -95,20 +95,20 @@ export function SchedulerGrid({
                                                     : 'bg-muted/30 border-dashed border-muted-foreground/30'
                                             )}
                                         >
-                                            <div className="flex items-center justify-between gap-1">
-                                                <div className="flex items-center gap-1.5 font-semibold">
+                                            <div className="flex-col-start gap-3">
+                                                <Badge
+                                                    variant={shift.status === 'published' ? 'default' : 'secondary'}
+                                                    className="h-4 w-fit  py-2 text-[10px] uppercase tracking-tighter font-bold"
+                                                >
+                                                    {shift.status}
+                                                </Badge>
+                                                <div className="flex-row-start items-center gap-1.5 font-semibold">
                                                     <Clock className="h-3 w-3 text-muted-foreground" />
                                                     <span>
                                                         {format(new Date(shift.startTime), 'HH:mm')} -{' '}
                                                         {format(new Date(shift.endTime), 'HH:mm')}
                                                     </span>
                                                 </div>
-                                                <Badge
-                                                    variant={shift.status === 'published' ? 'default' : 'secondary'}
-                                                    className="h-4 px-1 text-[10px] uppercase tracking-tighter font-bold"
-                                                >
-                                                    {shift.status}
-                                                </Badge>
                                             </div>
 
                                             {shift.skillName && (
@@ -138,6 +138,7 @@ export function SchedulerGrid({
                                                             size="icon" 
                                                             className="h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                                                             onClick={(e) => e.stopPropagation()}
+                                                            aria-label="Assign staff"
                                                         >
                                                             <UserPlus className="h-3.5 w-3.5" />
                                                         </Button>

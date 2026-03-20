@@ -54,7 +54,7 @@ export async function evaluateStaffEligibilityForShift<DB extends DrizzleDB>({
                 code: 'SKILL_MISMATCH',
                 staffId,
                 shiftId: shift.id,
-                message: `Staff ${staffId} does not have the required skill for shift ${shift.id}`,
+                message: `Lacks required skill: ${shift.skillId}`,
             });
         }
     }
@@ -67,7 +67,7 @@ export async function evaluateStaffEligibilityForShift<DB extends DrizzleDB>({
                 code: 'LOCATION_NOT_CERTIFIED',
                 staffId,
                 shiftId: shift.id,
-                message: `Staff ${staffId} is not certified for location ${shift.locationId}`,
+                message: `Not certified for this location`,
             });
         }
     }
@@ -84,7 +84,7 @@ export async function evaluateStaffEligibilityForShift<DB extends DrizzleDB>({
             code: 'UNAVAILABLE',
             staffId,
             shiftId: shift.id,
-            message: `Staff ${staffId} is not available during shift ${shift.id}`,
+            message: `Not available during these hours`,
         });
     }
 
@@ -106,7 +106,7 @@ export async function evaluateStaffEligibilityForShift<DB extends DrizzleDB>({
             code: 'DOUBLE_BOOKED',
             staffId,
             shiftId: shift.id,
-            message: `Staff ${staffId} is already assigned to an overlapping shift`,
+            message: `Already assigned to an overlapping shift`,
         });
     }
 
@@ -129,7 +129,7 @@ export async function evaluateStaffEligibilityForShift<DB extends DrizzleDB>({
                     code: 'MINIMUM_REST_PERIOD',
                     staffId,
                     shiftId: shift.id,
-                    message: `Staff ${staffId} must have at least 10 hours between shifts`,
+                    message: `Requires at least 10 hours rest (has ${restHours.toFixed(1)}h)`,
                 });
                 break;
             }
@@ -142,7 +142,7 @@ export async function evaluateStaffEligibilityForShift<DB extends DrizzleDB>({
                     code: 'MINIMUM_REST_PERIOD',
                     staffId,
                     shiftId: shift.id,
-                    message: `Staff ${staffId} must have at least 10 hours between shifts`,
+                    message: `Requires at least 10 hours rest (has ${restHours.toFixed(1)}h)`,
                 });
                 break;
             }
