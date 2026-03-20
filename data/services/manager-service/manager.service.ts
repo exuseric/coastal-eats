@@ -140,6 +140,7 @@ class ManagerService<DB extends DrizzleDB = DrizzleDB> extends DBClient<
             startTime: input.startTime,
             endTime: input.endTime,
             status: 'draft' as const,
+            headcountNeeded: 1, // Each record is for one person
             isPremium: false,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
@@ -213,6 +214,7 @@ class ManagerService<DB extends DrizzleDB = DrizzleDB> extends DBClient<
             skillId: string | null;
             assignedUserId: string | null;
             status: 'draft' | 'published';
+            headcountNeeded: number;
         }>;
     }) {
         const [shift] = await this._db
@@ -234,6 +236,44 @@ class ManagerService<DB extends DrizzleDB = DrizzleDB> extends DBClient<
         return this._db
             .update(shifts)
             .set({...patch, updatedAt: new Date().toISOString()})
+            .where(eq(shifts.id, shiftId))
+            .returning();
+    }
+
+    async deleteShift({
+                          managerId,
+                          shiftId,
+                          cutoffHours = 48,
+                      }: {
+        managerId: UserSelect['id'];
+        shiftId: string;
+        cutoffHours?: number;
+    }) {
+        const [shift] = await this._db
+            .select({
+                id: shifts.id,
+                locationId: shifts.locationId,
+                startTime: shifts.startTime,
+                status: shifts.status
+            })
+            .from(shifts)
+            .where(eq(shifts.id, shiftId))
+            .limit(1);
+
+        if (!shift) throw new Error(`Shift ${shiftId} not found`);
+        if (!shift.locationId) throw new Error(`Shift ${shiftId} has no location`);
+
+        await this.assertCanManageLocation(managerId, shift.locationId);
+
+        if (shift.status === 'published') {
+            const cutoffTime = new Date(shift.startTime).getTime() - cutoffHours * 60 * 60 * 1000;
+            if (Date.now() > cutoffTime) {
+                throw new Error(`Cannot delete published shift ${shiftId} inside ${cutoffHours}h cutoff window`);
+            }
+        }
+
+        return this._db
+            .delete(shifts)
             .where(eq(shifts.id, shiftId))
             .returning();
     }

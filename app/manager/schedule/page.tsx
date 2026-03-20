@@ -24,7 +24,7 @@ export default function ManagerSchedulePage() {
 
     // Dialog state
     const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-    const [dialogInitialValues, setDialogInitialValues] = React.useState<(Partial<ShiftFormValues> & { id?: string }) | undefined>(undefined);
+    const [dialogInitialValues, setDialogInitialValues] = React.useState<(Partial<ShiftFormValues> & { id?: string; status?: string }) | undefined>(undefined);
 
     // Load locations initially
     React.useEffect(() => {
@@ -101,6 +101,7 @@ export default function ManagerSchedulePage() {
             id: shift.id,
             locationId: shift.locationId,
             skillId: shift.skillId,
+            status: shift.status,
             startTime: format(new Date(shift.startTime), "yyyy-MM-dd'T'HH:mm"),
             endTime: format(new Date(shift.endTime), "yyyy-MM-dd'T'HH:mm"),
             headcountNeeded: shift.headcountNeeded,

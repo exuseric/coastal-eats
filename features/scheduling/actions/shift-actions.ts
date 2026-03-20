@@ -42,6 +42,21 @@ export async function updateShiftAction(shiftId: string, values: Partial<ShiftFo
     return result;
 }
 
+export async function deleteShiftAction(shiftId: string) {
+    const session = await getSession();
+    if (!session || (session.user.role !== 'manager' && session.user.role !== 'admin')) {
+        throw new Error('Unauthorized');
+    }
+
+    const result = await managerService().deleteShift({
+        managerId: session.user.id,
+        shiftId,
+    });
+
+    revalidatePath('/manager/schedule');
+    return result;
+}
+
 export async function publishWeekAction(locationId: string, weekStartIso: string) {
     const session = await getSession();
     if (!session || (session.user.role !== 'manager' && session.user.role !== 'admin')) {
